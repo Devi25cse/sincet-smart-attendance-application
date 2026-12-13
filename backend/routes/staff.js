@@ -57,13 +57,12 @@ router.get('/class/students', (req, res) => {
     });
   }
 
-  const studentParams = classKey
-    ? [department, classKey]
-    : [department];
+  const isSdcDepartment = String(department).toLowerCase() === 'skill development cell';
+  const studentParams = isSdcDepartment ? (classKey ? [classKey] : []) : (classKey ? [department, classKey] : [department]);
 
-  const studentClause = classKey
-    ? 'department = ? AND class = ?'
-    : 'department = ?';
+  const studentClause = isSdcDepartment
+    ? (classKey ? 'is_elite = 1 AND class = ?' : 'is_elite = 1')
+    : (classKey ? 'department = ? AND class = ?' : 'department = ?');
 
   const students = db
     .prepare(
@@ -194,7 +193,12 @@ router.post('/class/mark', (req, res) => {
     });
   }
 
+  const isSdcDepartment = String(department).toLowerCase() === 'skill development cell';
   for (const m of marks) {
+    if (isSdcDepartment) {
+      const eligible = db.prepare("SELECT id FROM users WHERE id = ? AND role = 'student' AND is_elite = 1").get(m.studentId);
+      if (!eligible) return res.status(403).json({ error: 'Only Elite students can be marked in Skill Development Cell.' });
+    }
     if (!VALID_STATUSES.includes(m.status)) {
       return res.status(400).json({
         error: `Invalid status "${m.status}" for student ${m.studentId}.`,

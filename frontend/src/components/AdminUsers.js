@@ -6,6 +6,8 @@ import PasswordInput from './PasswordInput';
 const emptyForm = {
   role: 'student',
   identifier: '',
+  roll_number: '',
+  is_elite: 0,
   name: '',
   department: '',
   class: '',
@@ -94,6 +96,8 @@ export default function AdminUsers() {
     setForm({
       role: u.role,
       identifier: u.identifier,
+      roll_number: u.roll_number || '',
+      is_elite: u.is_elite || 0,
       name: u.name,
       department: u.department,
       class: u.class || '',
@@ -312,6 +316,10 @@ export default function AdminUsers() {
             className={inp + (editingId ? ' bg-gray-100' : '')}
           />
 
+          {form.role === 'student' && (
+            <input required placeholder="Enter student roll number" value={form.roll_number} onChange={setField('roll_number')} className={inp} />
+          )}
+
           <input
             required
             placeholder="Full name / login label"
@@ -353,6 +361,7 @@ export default function AdminUsers() {
 
           {form.role === 'student' && (
             <>
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={Number(form.is_elite) === 1} onChange={e => setForm({ ...form, is_elite: e.target.checked ? 1 : 0 })} /> Elite student (Admin controlled)</label>
               <p className="text-xs text-gray-500 -mb-1">
                 Year
               </p>
@@ -593,7 +602,7 @@ export default function AdminUsers() {
                   className={!u.is_active ? 'opacity-60' : ''}
                 >
 
-                  <td>{u.identifier}</td>
+                  <td>{u.identifier}</td><td>{u.roll_number || '-'}</td>
                   <td>{u.name}</td>
                   <td className="capitalize">{u.role}</td>
                   <td>{u.department}</td>

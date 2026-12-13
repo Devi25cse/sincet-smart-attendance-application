@@ -48,9 +48,12 @@ router.get('/status', (req, res) => {
 
   const holiday = getHoliday(date);
 
+  const studentFlags = db.prepare('SELECT is_elite FROM users WHERE id = ?').get(req.user.id);
+
   return res.json({
     date,
     sessionType: SESSION_TYPE,
+    isElite: !!(studentFlags && studentFlags.is_elite),
     status,
     markedBy: record ? record.marked_by : null,
     markedAt: record ? record.marked_at : null,
@@ -92,7 +95,13 @@ router.post('/checkin/otp/request', (req, res) => {
   }
 
   // Verify GPS and campus Wi-Fi.
-  const loc = verifyLocation(req, req.user.department);
+  const requestedDepartment = String(req.body.attendanceDepartment || req.user.department || '').trim();
+  const student = db.prepare("SELECT department, is_elite FROM users WHERE id = ? AND role = 'student'").get(req.user.id);
+  const isSdc = requestedDepartment.toLowerCase() === 'skill development cell';
+  if (!student || (isSdc && !student.is_elite) || (!isSdc && requestedDepartment !== student.department)) {
+    return res.status(403).json({ error: 'You are not permitted to mark attendance for this department.' });
+  }
+  const loc = verifyLocation(req, requestedDepartment);
 
   if (!loc.ok) {
     return res.status(loc.status).json({
@@ -135,9 +144,9 @@ router.post('/checkin/otp/request', (req, res) => {
   // Generate new OTP.
   db.prepare(
     `INSERT INTO otp_codes
-     (student_id, session_date, code, expires_at)
-     VALUES (?, ?, ?, ?)`
-  ).run(req.user.id, date, code, expiresAt);
+     (student_id, session_date, code, expires_at, attendance_department)
+     VALUES (?, ?, ?, ?, ?)`
+  ).run(req.user.id, date, code, expiresAt, requestedDepartment);
 
   return res.json({
     message: 'OTP generated. Enter it within 60 seconds.',
@@ -249,6 +258,8 @@ router.post('/checkin/otp/verify', (req, res) => {
   return res.json({
     message: 'Morning attendance marked PRESENT successfully.',
     status: 'PRESENT',
+    attendanceDepartment: otpRow.attendance_department || req.user.department,
+    syncedToDepartment: req.user.department,
   });
 });
 

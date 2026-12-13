@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import Header from './Header';
+import StudentInsights from './StudentInsights';
 import { getLocation, describeCheckinError } from '../utils/location';
 
 const statusColor = {
@@ -23,6 +24,7 @@ export default function StudentDashboard() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [attendanceDepartment, setAttendanceDepartment] = useState(user?.department || '');
 
   const [classCode, setClassCode] = useState('');
   const [classCodeMsg, setClassCodeMsg] = useState('');
@@ -87,6 +89,7 @@ export default function StudentDashboard() {
         latitude: loc.latitude,
         longitude: loc.longitude,
         accuracy: loc.accuracy,
+        attendanceDepartment,
       });
       setOtp({ code: res.data.otp, expiresAt: res.data.expiresAt });
       setOtpInput('');
@@ -146,6 +149,16 @@ export default function StudentDashboard() {
 
       <main className="max-w-3xl mx-auto p-6 space-y-6">
         <div className="card p-6">
+          {status?.isElite && (
+            <div className="mb-4">
+              <label className="block text-sm font-medium mb-2">Attendance Department</label>
+              <select className="input w-full" value={attendanceDepartment} onChange={(e) => setAttendanceDepartment(e.target.value)}>
+                <option value={user.department}>{user.department}</option>
+                <option value="Skill Development Cell">Skill Development Cell</option>
+              </select>
+              <p className="text-xs text-gray-500 mt-1">One attendance entry will automatically reflect in your Department and Skill Development Cell records.</p>
+            </div>
+          )}
           <div className="flex justify-between items-start flex-wrap gap-4">
             <div>
               <p className="text-sm text-gray-500">Today's Morning Session</p>
@@ -320,6 +333,11 @@ export default function StudentDashboard() {
               </tbody>
             </table>
           )}
+        </div>
+
+        <div className="space-y-3">
+          <h2 className="text-lg font-bold text-gray-800">My Student Profile & AI Insights</h2>
+          <StudentInsights own />
         </div>
       </main>
     </div>

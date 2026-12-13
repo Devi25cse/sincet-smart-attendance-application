@@ -153,6 +153,7 @@ function validateUser(u) {
   const dept = String(u.department || '').trim().toUpperCase();
   if (!DEPARTMENTS.includes(dept)) return `department must be one of: ${DEPARTMENTS.join(', ')}.`;
   if (u.role === 'student') {
+    if (!u.roll_number && !u._allowMissingRoll) return 'Roll Number is required for students.';
     const yr = String(u.year || '').trim();
     if (!YEARS.includes(yr)) return `year must be one of: ${YEARS.join(', ')}.`;
   }
@@ -175,7 +176,7 @@ function insertUser(u, hashFn) {
     classValue = String(u.class).trim().toUpperCase();
   }
   db.prepare(
-    'INSERT INTO users (role, identifier, password_hash, name, department, year, class, email) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+    'INSERT INTO users (role, identifier, password_hash, name, department, year, class, email, roll_number, is_elite) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
   ).run(
     u.role,
     String(u.identifier).trim().toUpperCase(),
@@ -184,7 +185,9 @@ function insertUser(u, hashFn) {
     dept,
     year,
     classValue,
-    u.email ? String(u.email).trim() : null
+    u.email ? String(u.email).trim() : null,
+    u.role === 'student' ? String(u.roll_number || '').trim().toUpperCase() : null,
+    u.role === 'student' && Number(u.is_elite) === 1 ? 1 : 0
   );
 }
 
@@ -199,7 +202,7 @@ router.get('/users', (req, res) => {
   if (status === 'inactive') where.push('is_active = 0');
   else if (status !== 'all') where.push('is_active = 1'); // default: active only
   const users = db
-    .prepare(`SELECT id, role, identifier, name, department, year, class, email, is_active FROM users WHERE ${where.join(' AND ')} ORDER BY role, identifier LIMIT 500`)
+    .prepare(`SELECT id, role, identifier, roll_number, name, department, year, class, email, is_active, is_elite FROM users WHERE ${where.join(' AND ')} ORDER BY role, identifier LIMIT 500`)
     .all(...params);
   return res.json({ users });
 });
@@ -260,8 +263,11 @@ router.put('/users/:id', (req, res) => {
     classValue = String(merged.class).trim().toUpperCase();
   }
 
-  db.prepare('UPDATE users SET name = ?, department = ?, year = ?, class = ?, email = ? WHERE id = ?').run(
-    String(merged.name).trim(), dept, year, classValue, merged.email ? String(merged.email).trim() : null, existing.id
+  if (existing.role === 'student' && !String(merged.roll_number || '').trim()) return res.status(400).json({ error: 'Roll Number is required.' });
+  db.prepare('UPDATE users SET name = ?, department = ?, year = ?, class = ?, email = ?, roll_number = ?, is_elite = ? WHERE id = ?').run(
+    String(merged.name).trim(), dept, year, classValue, merged.email ? String(merged.email).trim() : null,
+    existing.role === 'student' ? String(merged.roll_number).trim().toUpperCase() : null,
+    existing.role === 'student' && Number(merged.is_elite) === 1 ? 1 : 0, existing.id
   );
   return res.json({ message: 'User updated.' });
 });

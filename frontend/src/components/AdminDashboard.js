@@ -9,12 +9,14 @@ import AdminStaffAttendance from './AdminStaffAttendance';
 import AdminSessionLocks from './AdminSessionLocks';
 import AdminHolidays from './AdminHolidays';
 import AdminBackup from './AdminBackup';
+import StudentInsights from './StudentInsights';
 import { DEPARTMENTS, YEARS } from '../constants';
 import { todayStr, firstOfMonthStr } from '../utils/dates';
 
 const TABS = [
   ['reports', 'Student Reports'],
   ['percentage', 'Attendance %'],
+  ['studentsearch', 'Student Profile / Search'],
   ['staffattendance', 'Staff Attendance'],
   ['users', 'Manage Users'],
   ['venues', 'Campus Locations'],
@@ -105,6 +107,7 @@ export default function AdminDashboard() {
         {tab === 'users' && <AdminUsers />}
         {tab === 'venues' && <AdminVenues />}
         {tab === 'percentage' && <AdminPercentage />}
+        {tab === 'studentsearch' && <StudentInsights />}
         {tab === 'staffattendance' && <AdminStaffAttendance />}
         {tab === 'locks' && <AdminSessionLocks />}
         {tab === 'holidays' && <AdminHolidays />}

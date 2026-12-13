@@ -26,6 +26,7 @@ function applySchema() {
 
   migrateVenuesTable();
   migrateUsersTable();
+  migrateOtpTable();
   migrateSessionLocksTable();
   migrateClassCodesTable();
 }
@@ -33,6 +34,14 @@ function applySchema() {
 /**
  * Adds the 'class' column to an existing session_locks table.
  */
+/** Store the selected attendance context for a verified student OTP. */
+function migrateOtpTable() {
+  const cols = db.prepare('PRAGMA table_info(otp_codes)').all().map((c) => c.name);
+  if (!cols.includes('attendance_department')) {
+    db.exec("ALTER TABLE otp_codes ADD COLUMN attendance_department TEXT");
+  }
+}
+
 function migrateSessionLocksTable() {
   const cols = db.prepare('PRAGMA table_info(session_locks)').all().map((c) => c.name);
 
@@ -126,6 +135,10 @@ function migrateUsersTable() {
   // Elite / Non-Elite classification
   if (!cols.includes('is_elite')) {
     db.exec('ALTER TABLE users ADD COLUMN is_elite INTEGER NOT NULL DEFAULT 0');
+  }
+
+  if (!cols.includes('roll_number')) {
+    db.exec('ALTER TABLE users ADD COLUMN roll_number TEXT');
   }
 }
 

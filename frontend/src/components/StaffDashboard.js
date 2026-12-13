@@ -5,6 +5,7 @@ import Header from './Header';
 import StaffClassCode from './StaffClassCode';
 import StaffReport from './StaffReport';
 import StaffSelfCheckIn from './StaffSelfCheckIn';
+import StudentInsights from './StudentInsights';
 import { todayStr } from '../utils/dates';
 
 const STATUS_OPTIONS = ['PRESENT', 'ABSENT', 'OD'];
@@ -20,6 +21,7 @@ const TABS = [
   ['mark', 'Mark Attendance'],
   ['classcode', 'Class Code'],
   ['percent', 'Attendance %'],
+  ['studentsearch', 'Student Profile / Search'],
   ['report', 'Download Report'],
 ];
 
@@ -182,6 +184,8 @@ export default function StaffDashboard() {
         )}
 
         {activeTab === 'report' && <StaffReport department={department} />}
+
+        {activeTab === 'studentsearch' && <StudentInsights />}
 
         {activeTab === 'percent' && (
           <div className="card p-6 overflow-x-auto">

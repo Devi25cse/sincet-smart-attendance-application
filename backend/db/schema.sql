@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS users (
   year          TEXT,                                -- student's academic year: '1'..'4' (NULL for staff/admin)
   class         TEXT,                                -- e.g. 'CSE-A'. Students: their section. Staff: optional class-only login.
   email         TEXT,                                -- optional, used for low-attendance email alerts
+  roll_number   TEXT,                                -- separate student register / roll number
   is_active     INTEGER NOT NULL DEFAULT 1,          -- soft delete: 0 = deactivated, attendance history is kept
   created_at    TEXT DEFAULT CURRENT_TIMESTAMP
 );

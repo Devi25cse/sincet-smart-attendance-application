@@ -18,6 +18,7 @@ const authRoutes = require('./routes/auth');
 const studentRoutes = require('./routes/student');
 const staffRoutes = require('./routes/staff');
 const adminRoutes = require('./routes/admin');
+const analyticsRoutes = require('./routes/analytics');
 
 const app = express();
 
@@ -70,6 +71,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/student', studentRoutes);
 app.use('/api/staff', staffRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/analytics', analyticsRoutes);
 
 // Centralized error handler (catches any synchronous throws in route handlers)
 // eslint-disable-next-line no-unused-vars
