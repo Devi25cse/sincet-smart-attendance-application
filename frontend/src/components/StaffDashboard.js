@@ -5,6 +5,8 @@ import Header from './Header';
 import StaffClassCode from './StaffClassCode';
 import StaffReport from './StaffReport';
 import StaffSelfCheckIn from './StaffSelfCheckIn';
+import SmartAlerts from './SmartAlerts';
+import AbsenteeAlerts from './AbsenteeAlerts';
 import { todayStr } from '../utils/dates';
 
 const STATUS_OPTIONS = ['PRESENT', 'ABSENT', 'OD'];
@@ -21,6 +23,8 @@ const TABS = [
   ['classcode', 'Class Code'],
   ['percent', 'Attendance %'],
   ['report', 'Download Report'],
+    ['smartalerts', 'Smart Alerts'],
+  ['absentees', 'Absentee Alerts'],
 ];
 
 export default function StaffDashboard() {
@@ -182,7 +186,8 @@ export default function StaffDashboard() {
         )}
 
         {activeTab === 'report' && <StaffReport department={department} />}
-
+                {activeTab === 'smartalerts' && <SmartAlerts />}
+        {activeTab === 'absentees' && <AbsenteeAlerts />}
         {activeTab === 'percent' && (
           <div className="card p-6 overflow-x-auto">
             <table className="attendance-table w-full">
