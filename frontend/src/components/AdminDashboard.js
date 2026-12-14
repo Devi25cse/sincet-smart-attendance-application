@@ -9,9 +9,6 @@ import AdminStaffAttendance from './AdminStaffAttendance';
 import AdminSessionLocks from './AdminSessionLocks';
 import AdminHolidays from './AdminHolidays';
 import AdminBackup from './AdminBackup';
-import SmartAlerts from './SmartAlerts';
-import AbsenteeAlerts from './AbsenteeAlerts';
-import SecurityAlerts from './SecurityAlerts';
 import { DEPARTMENTS, YEARS } from '../constants';
 import { todayStr, firstOfMonthStr } from '../utils/dates';
 
@@ -23,9 +20,6 @@ const TABS = [
   ['venues', 'Campus Locations'],
   ['locks', 'Session Locks'],
   ['holidays', 'Holidays'],
-    ['smartalerts', 'Smart Alerts'],
-  ['absentees', 'Absentee Alerts'],
-  ['security', 'Security Alerts'],
   ['backup', 'Backup'],
 ];
 
@@ -114,9 +108,6 @@ export default function AdminDashboard() {
         {tab === 'staffattendance' && <AdminStaffAttendance />}
         {tab === 'locks' && <AdminSessionLocks />}
         {tab === 'holidays' && <AdminHolidays />}
-                {tab === 'smartalerts' && <SmartAlerts />}
-        {tab === 'absentees' && <AbsenteeAlerts />}
-        {tab === 'security' && <SecurityAlerts />}
         {tab === 'backup' && <AdminBackup />}
 
         {tab === 'reports' && (
