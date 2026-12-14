@@ -71,7 +71,7 @@ export default function AdminUsers() {
         }
       });
 
-      setUsers(res.data.users);
+      setUsers(res.data.users || []);
     } catch (e) {
       setErr('Could not load users.');
     }
@@ -98,8 +98,8 @@ export default function AdminUsers() {
       identifier: u.identifier,
       roll_number: u.roll_number || '',
       is_elite: u.is_elite || 0,
-      name: u.name,
-      department: u.department,
+      name: u.name || '',
+      department: u.department || '',
       class: u.class || '',
       year: u.year || '',
       email: u.email || '',
@@ -173,7 +173,7 @@ export default function AdminUsers() {
         users: rows
       });
 
-      const s = res.data.skipped;
+      const s = res.data.skipped || [];
 
       notify(
         `Created ${res.data.created}, skipped ${s.length}${
@@ -269,6 +269,7 @@ export default function AdminUsers() {
         </div>
       )}
 
+      {/* Add User and Bulk Import */}
       <div className="grid md:grid-cols-2 gap-6">
 
         {/* Add User Form */}
@@ -317,7 +318,13 @@ export default function AdminUsers() {
           />
 
           {form.role === 'student' && (
-            <input required placeholder="Enter student roll number" value={form.roll_number} onChange={setField('roll_number')} className={inp} />
+            <input
+              required
+              placeholder="Enter student roll number"
+              value={form.roll_number}
+              onChange={setField('roll_number')}
+              className={inp}
+            />
           )}
 
           <input
@@ -361,7 +368,20 @@ export default function AdminUsers() {
 
           {form.role === 'student' && (
             <>
-              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={Number(form.is_elite) === 1} onChange={e => setForm({ ...form, is_elite: e.target.checked ? 1 : 0 })} /> Elite student (Admin controlled)</label>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={Number(form.is_elite) === 1}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      is_elite: e.target.checked ? 1 : 0
+                    })
+                  }
+                />
+                Elite student (Admin controlled)
+              </label>
+
               <p className="text-xs text-gray-500 -mb-1">
                 Year
               </p>
@@ -577,20 +597,21 @@ export default function AdminUsers() {
 
         </div>
 
-        <div className="overflow-x-auto">
-
-          <table className="attendance-table w-full">
+        {/* Fixed user table */}
+        <div className="overflow-x-auto w-full">
+          <table className="attendance-table w-full min-w-[1100px] table-auto">
 
             <thead>
               <tr>
                 <th>ID</th>
+                <th>Roll Number</th>
                 <th>Name</th>
                 <th>Role</th>
-                <th>Dept</th>
+                <th>Department</th>
                 <th>Year</th>
                 <th>Class</th>
                 <th>Status</th>
-                <th></th>
+                <th>Actions</th>
               </tr>
             </thead>
 
@@ -602,16 +623,39 @@ export default function AdminUsers() {
                   className={!u.is_active ? 'opacity-60' : ''}
                 >
 
-                  <td>{u.identifier}</td><td>{u.roll_number || '-'}</td>
-                  <td>{u.name}</td>
-                  <td className="capitalize">{u.role}</td>
-                  <td>{u.department}</td>
-                  <td>{u.year || '-'}</td>
-                  <td>{u.class || '-'}</td>
+                  <td className="px-3 py-3 whitespace-nowrap">
+                    {u.identifier || '-'}
+                  </td>
 
-                  <td>
+                  <td className="px-3 py-3 whitespace-nowrap">
+                    {u.role === 'student'
+                      ? (u.roll_number || '-')
+                      : '-'}
+                  </td>
+
+                  <td className="px-3 py-3 min-w-[170px]">
+                    {u.name || '-'}
+                  </td>
+
+                  <td className="px-3 py-3 whitespace-nowrap capitalize">
+                    {u.role || '-'}
+                  </td>
+
+                  <td className="px-3 py-3 min-w-[190px]">
+                    {u.department || '-'}
+                  </td>
+
+                  <td className="px-3 py-3 whitespace-nowrap">
+                    {u.year || '-'}
+                  </td>
+
+                  <td className="px-3 py-3 whitespace-nowrap">
+                    {u.class || '-'}
+                  </td>
+
+                  <td className="px-3 py-3 whitespace-nowrap">
                     <span
-                      className={`px-2 py-0.5 rounded-full text-xs font-medium border ${
+                      className={`px-2 py-1 rounded-full text-xs font-medium border ${
                         u.is_active
                           ? 'bg-green-100 text-green-700 border-green-200'
                           : 'bg-gray-100 text-gray-600 border-gray-200'
@@ -621,7 +665,7 @@ export default function AdminUsers() {
                     </span>
                   </td>
 
-                  <td className="whitespace-nowrap">
+                  <td className="px-3 py-3 whitespace-nowrap">
 
                     <button
                       onClick={() => startEdit(u)}
@@ -661,7 +705,7 @@ export default function AdminUsers() {
               {users.length === 0 && (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={9}
                     className="text-center text-gray-400 py-6"
                   >
                     No users found.
@@ -672,7 +716,6 @@ export default function AdminUsers() {
             </tbody>
 
           </table>
-
         </div>
 
       </div>
